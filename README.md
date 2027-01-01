@@ -4,6 +4,10 @@ Your AI agent, on the call. KeeperLive is a free, open source Mac app that trans
 
 **[Download it](https://meetkeeper.app/download/keeperlive)**, signed and notarized, for macOS 14.4 or later on Apple silicon. It updates itself. Or [build it yourself](#build).
 
+[<img src="docs/images/video.jpg" width="720" alt="Watch the KeeperLive intro video on YouTube">](https://youtu.be/ru4K7GMtqDY)
+
+*Watch the intro on YouTube (73 seconds). The call in it is made up.*
+
 <img src="docs/images/window.png" width="480" alt="The KeeperLive window: the live transcript with the agent's reply in it, beside Actions">
 
 *Your window, in a sample call. Someone asked, "Kyle, show the three launch options."*
