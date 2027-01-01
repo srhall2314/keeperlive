@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "keeperlive": { "type": "stdio", "command": "/Applications/KeeperLive.app/Contents/Helpers/keeperlive-mcp", "args": [] }
+  }
+}

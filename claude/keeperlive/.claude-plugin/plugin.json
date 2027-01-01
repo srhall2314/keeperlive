@@ -1,0 +1,10 @@
+{
+  "name": "keeperlive",
+  "displayName": "KeeperLive",
+  "version": "0.1.0",
+  "description": "Prep for meetings and follow them live in KeeperLive, the Mac app that transcribes calls on your own machine.",
+  "homepage": "https://meetkeeper.app",
+  "author": {
+    "name": "MeetKeeper"
+  }
+}

@@ -1,0 +1,21 @@
+# built or downloaded
+/Vendor/
+/build/
+.build/
+.swiftpm/
+*.xcodeproj/
+DerivedData/
+.DS_Store
+
+# never in this folder: models, recordings, transcripts, keys
+*.gguf
+*.wav
+*.m4a
+*.mp3
+*.aiff
+*.caf
+transcripts/
+*.transcript.txt
+.env*
+*.p12
+*.pem
