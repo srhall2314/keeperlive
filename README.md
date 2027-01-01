@@ -1,20 +1,29 @@
 # KeeperLive
 
-A native Mac app that writes a live transcript of whatever the microphone hears. The speech model runs on the Mac, so audio never leaves it, and no audio is saved. If you connect an AI that runs in the cloud, such as Claude Code, the transcript text goes to it.
+Your AI agent, on the call. KeeperLive is a free, open source Mac app that transcribes a call as it happens and lets the agent you already use follow along. The agent writes down the actions, looks things up, and puts slides on a window you share.
 
-**[Download it](https://meetkeeper.app/download/keeperlive)**, signed and notarized, for macOS 14.4 or later on Apple silicon. It updates itself. Or build it yourself, as below.
+**[Download it](https://meetkeeper.app/download/keeperlive)**, signed and notarized, for macOS 14.4 or later on Apple silicon. It updates itself. Or [build it yourself](#build).
 
-Tell the people on a call that it is being transcribed, and get their consent where the law asks for it.
+<img src="docs/images/window.png" width="480" alt="The KeeperLive window: the live transcript with the agent's reply in it, beside Actions">
 
-## Build
+*Your window, in a sample call. Someone asked, "Kyle, show the three launch options."*
 
-Needs a Mac with Apple silicon, macOS 14.4 or later, and Xcode.
+<img src="docs/images/presentation.png" width="720" alt="The presentation window with a slide of three launch options">
 
-```bash
-scripts/build-app.sh
-```
+*The window you share, a moment later.*
 
-The first run also downloads and compiles the speech library (transcribe.cpp, pinned) into `Vendor/`. The app is `build/KeeperLive.app`. A build of your own never updates itself. To give one to others, use your own name and bundle id in `App/Info.plist`.
+- **Bring your own agent.** It connects over a local [MCP](https://modelcontextprotocol.io) server. See [which agents work](#connect-your-agent).
+- **Kyle is the keyword.** It's what we call the AI when it's in the room with you. In Public mode, anyone on the call can say "Kyle, add that as an action." KeeperLive opens in Private, where only you can ask.
+- **The speech model runs on your Mac.** Audio never leaves it, and none is saved. The transcript text goes to your agent, and so to the company that runs it, unless the agent uses a model on your Mac.
+- **No bot joins the call.** It listens through the microphone.
+
+Before you try it:
+
+- Take the call on speakers. With headphones, it hears only you.
+- It writes one transcript and doesn't tell voices apart.
+- The first time, it downloads a speech model of about 530 MB.
+- English only for now.
+- Tell the people on a call that it is being transcribed, and get their consent where the law asks for it.
 
 ## Use
 
@@ -26,9 +35,22 @@ Finished sentences are saved as they come, as plain text with `[hh:mm:ss]` times
 
 Each meeting is one file, in `~/Library/Application Support/KeeperLive/Meetings`. It holds the prep and other Actions, the slides, and the transcripts. The name at the top of the window opens the others; the pencil beside it names this one. New meeting (⌘N) puts it down and begins another. A meeting with nothing in it makes no file. You can also open one from Finder. While a call is being transcribed, meetings can't be switched or renamed.
 
-## Your AI in the call
+## Connect your agent
 
-Once, choose **Set Up Claude** in the KeeperLive menu. It adds a skill and the connection to this app in `~/.claude/skills/keeperlive`, for the Code tab of the Claude app and for Claude Code. App updates keep it current, except for a file you have changed. The same menu item removes it. The skill's source is in `claude/keeperlive`.
+KeeperLive runs a local MCP server while it is open, so any agent that can start one on your Mac can connect. It needs to be an agent app on this Mac, not a website or a phone app. Put KeeperLive in your Applications folder first.
+
+| Agent | Tested | Setup |
+| --- | --- | --- |
+| Claude: the Code tab of the Claude app, or Claude Code | Yes | One menu item |
+| OpenCode | Yes | A few lines in its config file |
+| Antigravity | It connects. Not yet tested on a call | A few lines in its config file |
+| Codex: the ChatGPT desktop app, CLI or IDE extension | Not yet | Settings, plus one line in its config file |
+
+Tried another one? [Open an issue](https://github.com/srhall2314/keeperlive/issues) and say how it went.
+
+### Claude
+
+Choose **Set Up Claude** in the KeeperLive menu. It adds the connection and a skill for prepping calls, in `~/.claude/skills/keeperlive`. App updates keep it current, except for a file you have changed. The same menu item removes it. The skill's source is in [claude/keeperlive](claude/keeperlive).
 
 To add only the connection, by hand:
 
@@ -36,18 +58,70 @@ To add only the connection, by hand:
 claude mcp add-json -s user keeperlive '{"type":"stdio","command":"/Applications/KeeperLive.app/Contents/Helpers/keeperlive-mcp","args":[]}'
 ```
 
-Then tell Claude in a new local session, in the Claude app or the terminal, with KeeperLive open: "Prep for this call in KeeperLive, then monitor it." Or ahead of time: "Prep my meetings for tomorrow in KeeperLive." It makes a file for each, and you open the one you need and press Start.
+Other agents don't get the skill. They get the rules for a call from KeeperLive itself.
 
-During the call:
+### OpenCode
 
-- Press Pay attention (⌘K), and what you say goes to Claude without the keyword. While it is on, the words are written in purple.
+Add this to `~/.config/opencode/opencode.json`. This is the format for OpenCode 2:
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "keeperlive": {
+        "type": "local",
+        "command": ["/Applications/KeeperLive.app/Contents/Helpers/keeperlive-mcp"]
+      }
+    }
+  }
+}
+```
+
+### Antigravity
+
+Add this to `~/.gemini/config/mcp_config.json`. In Antigravity IDE, you can open that file from **…** > **MCP Servers** > **Manage MCP Servers** > **View raw config**.
+
+```json
+{
+  "mcpServers": {
+    "keeperlive": {
+      "command": "/Applications/KeeperLive.app/Contents/Helpers/keeperlive-mcp",
+      "args": []
+    }
+  }
+}
+```
+
+### Codex
+
+In the ChatGPT desktop app, open **Settings** > **MCP servers** > **Add server**. Name it `keeperlive`, choose **STDIO**, and give this command:
+
+```text
+/Applications/KeeperLive.app/Contents/Helpers/keeperlive-mcp
+```
+
+Then open `~/.codex/config.toml` and add the last line here. KeeperLive holds a request for up to 100 seconds while nobody is talking, and Codex gives up after 60 unless told otherwise.
+
+```toml
+[mcp_servers.keeperlive]
+command = "/Applications/KeeperLive.app/Contents/Helpers/keeperlive-mcp"
+tool_timeout_sec = 180
+```
+
+### Start
+
+With KeeperLive open, tell your agent in a new session: "Prep for this call in KeeperLive, then follow it." Or ahead of time: "Prep my meetings for tomorrow in KeeperLive." It makes a file for each, and you open the one you need and press Start.
+
+## On the call
+
+- Press Pay attention (⌘K), and what you say goes to your agent without the keyword. While it is on, the words are written in purple.
 - Select words in the transcript and press Mark for AI.
 - Type in the note box.
 - Or press Private to make it **Public** (⇧⌘K). Then anyone on the call can say "Kyle, add that as an action", you included.
 
-KeeperLive opens in Private, where Claude follows the call but acts only on what you press or type. In Public, anyone who says Kyle can ask for anything your Claude can reach, including your prep, past meetings and email. Opening another meeting goes back to Private. In either mode, Claude is told to send, buy, change or delete something only after you say yes in a typed note.
+KeeperLive opens in Private, where your agent follows the call but is told to act only on what you press or type. In Public, anyone who says Kyle can ask for anything your agent can reach, including your prep, past meetings and email. Opening another meeting goes back to Private. In either mode, your agent is told to send, buy, change or delete something only after you say yes in a typed note.
 
-A green dot beside a line means Claude has been given it. Claude replies in the feed, in a tinted box, and writes in Actions. Only you see either, and neither is in the saved transcript. Pause turns the microphone off for a while.
+A green dot beside a line means your agent has been given it. It replies in the feed, in a tinted box, and writes in Actions. Only you see either, and neither is in the saved transcript. Pause turns the microphone off for a while.
 
 **Presentation** is a second window, to share on the call. It shows slides your AI writes, and nothing else. Ask for them while you prep, or on the call: "Kyle, put up the three options." In the main window you go back and forward (⌥⌘← and ⌥⌘→), pick a slide, show nothing, or Freeze (⇧⌘F), which keeps the same slide up while you or your AI work on others. Notes for the speaker show only in the main window. Slides can't run scripts or reach the web.
 
@@ -57,9 +131,17 @@ When a call stops, it is also saved as JSON in the meeting's file (File, Export 
 
 **Send to MeetKeeper** sends that call to [MeetKeeper](https://meetkeeper.app) after you've looked over the title and summary. The first time, you approve KeeperLive in your browser. It asks for permission to file and nothing more, and the sign-in is kept in your Keychain. Sending a call again updates it there. Nothing is sent unless you press the button.
 
-While Claude follows, the transcript, your notes and Actions go to Anthropic.
+The app runs a local MCP server at `http://127.0.0.1:47821/mcp` while it is open. Only this Mac can reach it, and only with the key in `~/Library/Application Support/KeeperLive/connection.json`, which only your user can read. Your agent starts `keeperlive-mcp`, which passes its calls to the open app. Its main tool is `wait_for_updates`, which answers the moment something new is said or typed. The others reply, write Actions, slides and the summary, and make and read meetings.
 
-The app runs a local MCP server at `http://127.0.0.1:47821/mcp` while it is open. Only this Mac can reach it, and only with the key in `~/Library/Application Support/KeeperLive/connection.json`, which only your user can read. Claude starts `keeperlive-mcp`, which passes its calls to the open app. Its main tool is `wait_for_updates`, which answers the moment something new is said or typed. The others reply, write Actions, slides and the summary, and make and read meetings.
+## Build
+
+Needs a Mac with Apple silicon, macOS 14.4 or later, and Xcode.
+
+```bash
+scripts/build-app.sh
+```
+
+The first run also downloads and compiles the speech library (transcribe.cpp, pinned) into `Vendor/`. The app is `build/KeeperLive.app`. A build of your own never updates itself. To give one to others, use your own name and bundle id in `App/Info.plist`.
 
 ## Test
 
