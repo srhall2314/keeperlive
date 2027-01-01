@@ -4,7 +4,8 @@ import Foundation
 @MainActor public final class MCPServer {
   private let meeting: Meeting
   /// Claude Code moves a call to the background after 2 minutes; the config this app writes allows 3 to answer.
-  var hold: Duration = .seconds(100)
+  /// under 60 seconds, where Codex gives up on a tool call
+  var hold: Duration = .seconds(50)
   /// one answer's worth of text; a long meeting read from its start comes in parts
   var maxChars = 20_000
 
@@ -76,7 +77,7 @@ import Foundation
        "transcript": ["type": "boolean"], "from": ["type": "integer", "description": "For a long transcript: the next_from of the last answer"]]],
      "annotations": ["title": "Read a meeting", "readOnlyHint": true]],
     ["name": "wait_for_updates",
-     "description": "Get what is new in the live meeting: sentences said, notes the user typed to you, passages they marked, and their edits to Actions. Answers at once if there is something after `cursor`, or else waits up to 100 seconds and answers the moment there is. Without a cursor it gives the meeting so far and all of Actions. Always call it again with the cursor it returns.",
+     "description": "Get what is new in the live meeting: sentences said, notes the user typed to you, passages they marked, and their edits to Actions. Answers at once if there is something after `cursor`, or else waits up to 50 seconds and answers the moment there is. Without a cursor it gives the meeting so far and all of Actions. Always call it again with the cursor it returns.",
      "inputSchema": ["type": "object", "properties": ["cursor": ["type": "string", "description": "The cursor from the last answer. Leave out the first time."]]],
      "annotations": ["title": "Follow the meeting", "readOnlyHint": true]],
     ["name": "reply",

@@ -213,7 +213,7 @@ import AVFoundation
     if let testFile {
       guard let audio = try? AudioFile.read(testFile) else { problem = "That audio file couldn't be read."; stop(); return }
       mic = "Test file"
-      let t = DispatchSource.makeTimerSource(queue: queue)
+      let t = DispatchSource.makeTimerSource(flags: .strict, queue: queue)
       var i = 0
       t.schedule(deadline: .now() + 0.1, repeating: 0.1)
       t.setEventHandler { [gate] in

@@ -14,6 +14,9 @@ import Foundation
   func events(_ r: [String: Any]) -> [[String: Any]] { r["events"] as! [[String: Any]] }
   func line(_ t: String, _ ms: Double = 1000) -> Line { Line(startMs: ms, endMs: ms + 500, text: t) }
 
+  /// Codex ends a tool call after 60 seconds
+  @Test @MainActor func quietWaitEndsBeforeAgentsGiveUp() { #expect(MCPServer(meeting: Meeting(root: nil)).hold <= .seconds(55)) }
+
   @Test func firstCallGivesTheMeetingSoFarAndActions() async {
     meeting.addItem(.prep, "Ask about the budget"); meeting.start(); meeting.said(line("Hello.", 62_000))
     let r = await call(server(), "wait_for_updates")
