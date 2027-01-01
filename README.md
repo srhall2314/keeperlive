@@ -44,7 +44,7 @@ KeeperLive runs a local MCP server while it is open, so any agent that can start
 | Claude: the Code tab of the Claude app, or Claude Code | Yes | One menu item |
 | OpenCode | Yes | A few lines in its config file |
 | Antigravity | It connects. Not yet tested on a call | A few lines in its config file |
-| Codex: the ChatGPT desktop app, CLI or IDE extension | Not yet | Settings, plus one line in its config file |
+| Codex: the ChatGPT desktop app, CLI or IDE extension | Not yet | In its settings |
 
 Tried another one? [Open an issue](https://github.com/srhall2314/keeperlive/issues) and say how it went.
 
@@ -98,14 +98,6 @@ In the ChatGPT desktop app, open **Settings** > **MCP servers** > **Add server**
 
 ```text
 /Applications/KeeperLive.app/Contents/Helpers/keeperlive-mcp
-```
-
-Then open `~/.codex/config.toml` and add the last line here. KeeperLive holds a request for up to 100 seconds while nobody is talking, and Codex gives up after 60 unless told otherwise.
-
-```toml
-[mcp_servers.keeperlive]
-command = "/Applications/KeeperLive.app/Contents/Helpers/keeperlive-mcp"
-tool_timeout_sec = 180
 ```
 
 ### Start
