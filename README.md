@@ -1,6 +1,6 @@
 # KeeperLive
 
-KeeperLive is a local MCP bridge that lets your agent participate in your meetings. Your agent reads the call as it happens, answers you privately, writes down the actions, looks things up, and puts slides on a window you share. KeeperLive is a free, open source Mac app, and it works with the agent you already use.
+KeeperLive is a local MCP bridge that lets your agent participate in your meetings. Your agent reads the call as it happens, answers you privately, writes down the actions, looks things up, and puts slides on a window you share. It is a free, open source Mac app, and you bring the agent you already use.
 
 **[Download it](https://meetkeeper.app/download/keeperlive)**, signed and notarized, for macOS 14.4 or later on Apple silicon. It updates itself. Or [build it yourself](#build).
 
