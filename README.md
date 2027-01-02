@@ -1,6 +1,6 @@
 # KeeperLive
 
-Your AI agent, on the call. KeeperLive is a free, open source Mac app that transcribes a call as it happens and lets the agent you already use follow along. The agent writes down the actions, looks things up, and puts slides on a window you share.
+KeeperLive is a local MCP bridge that lets your agent participate in your meetings. Your agent reads the call as it happens, answers you privately, writes down the actions, looks things up, and puts slides on a window you share. KeeperLive is a free, open source Mac app, and it works with the agent you already use.
 
 **[Download it](https://meetkeeper.app/download/keeperlive)**, signed and notarized, for macOS 14.4 or later on Apple silicon. It updates itself. Or [build it yourself](#build).
 
@@ -162,3 +162,5 @@ MIT, see [LICENSE](LICENSE). KeeperLive uses other people's work, under their ow
 ## Credits
 
 The transcription is adapted from [Yogurt](https://github.com/FrigadeHQ/yogurt) by Frigade. The speech model is Cohere Transcribe 2 Nano, run by [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp).
+
+If KeeperLive is useful to you, please [star it on GitHub](https://github.com/srhall2314/keeperlive). It helps other people find it.
