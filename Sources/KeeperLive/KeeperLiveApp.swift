@@ -17,6 +17,7 @@ struct KeeperLiveApp: App {
       }
     Window("KeeperLive Presentation", id: "presentation") { PresentationView(deck: Session.shared.meeting.deck) }
       .defaultSize(width: 1120, height: 630)
+    Settings { CallSettings(offers: Offers.shared) }
   }
 }
 
@@ -26,7 +27,11 @@ private struct ExportCommand: View {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
-  func applicationDidFinishLaunching(_: Notification) { Task { @MainActor in Updates.shared.start(); SetUpClaude.refresh() } }
+  func applicationDidFinishLaunching(_: Notification) { Task { @MainActor in
+    Updates.shared.start(); Offers.shared.start()
+    // a test copy must not point Claude at itself
+    if ProcessInfo.processInfo.environment["KEEPERLIVE_FOLDER"] == nil { SetUpClaude.refresh() }
+  } }
   func applicationShouldTerminateAfterLastWindowClosed(_: NSApplication) -> Bool { true }
   /// quitting while listening: the last words are read and saved first
   @MainActor func applicationShouldTerminate(_ app: NSApplication) -> NSApplication.TerminateReply {

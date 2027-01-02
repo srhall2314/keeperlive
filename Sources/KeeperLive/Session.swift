@@ -31,6 +31,8 @@ import AVFoundation
   @Published private(set) var micSilent = false
   @Published var problem: String?
   @Published var micRefused = false
+  /// the first time, before anything is heard
+  @Published var askConsent = false
   /// why Claude Code can't connect, if it can't
   @Published private(set) var connectionProblem: String?
 
@@ -87,6 +89,8 @@ import AVFoundation
     meeting.note(t)
     show(t, .note)
   }
+  /// when words last came, on the clock of `ProcessInfo.systemUptime`
+  private(set) var heardAt = 0.0
   private var elapsedMs: Double { Date().timeIntervalSince(started ?? .now) * 1000 }
   private func show(_ text: String, _ kind: Kind) {
     let ms = phase == .listening ? elapsedMs : paragraphs.last?.endMs ?? 0
@@ -178,6 +182,13 @@ import AVFoundation
     }
   }
 
+  /// From the offer. The meeting that is open gets the call, unless it has had one: then a new meeting does.
+  func startCall() {
+    guard phase == .ready else { return }
+    if meeting.transcript != nil { open(nil) }
+    start()
+  }
+
   private func begin() {
     guard let model else { return }
     run += 1
@@ -185,7 +196,7 @@ import AVFoundation
     // notes typed since the last transcript are prep for this one
     paragraphs = Array(paragraphs.suffix(while: { $0.kind == .note })); marks = []; selection = []; paused = false
     meeting.start(); lines = []; liveAsked = false
-    live = ""; mic = nil; micSilent = false; started = now; ended = nil; phase = .listening
+    live = ""; mic = nil; micSilent = false; heardAt = ProcessInfo.processInfo.systemUptime; started = now; ended = nil; phase = .listening
     awake = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleSystemSleepDisabled], reason: "Transcribing")
 
     let p = Pipeline(model: model, queue: queue)
@@ -196,7 +207,7 @@ import AVFoundation
       let name = out.url?.lastPathComponent
       show { $0.add(line); $0.meeting.transcript = name }
     }
-    p.onLive = { text in show { $0.live = text } }
+    p.onLive = { text in show { $0.live = text; if !text.isEmpty { $0.heardAt = ProcessInfo.processInfo.systemUptime } } }
     p.onTrouble = { _ in show { $0.problem = "Part of the audio couldn't be transcribed. It's marked in the transcript." } }
     pipeline = p
 
@@ -250,7 +261,7 @@ import AVFoundation
 
   /// Sentences close together read as one paragraph; the file keeps a line for each.
   private func add(_ line: Line) {
-    lines.append(line)
+    lines.append(line); heardAt = ProcessInfo.processInfo.systemUptime
     let asked = meeting.said(line)
     liveAsked = meeting.attentive
     append(line, asked: asked, seq: meeting.seq)

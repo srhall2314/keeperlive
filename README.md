@@ -39,6 +39,12 @@ Finished sentences are saved as they come, as plain text with `[hh:mm:ss]` times
 
 Each meeting is one file, in `~/Library/Application Support/KeeperLive/Meetings`. It holds the prep and other Actions, the slides, and the transcripts. The name at the top of the window opens the others; the pencil beside it names this one. New meeting (⌘N) puts it down and begins another. A meeting with nothing in it makes no file. You can also open one from Finder. While a call is being transcribed, meetings can't be switched or renamed.
 
+### When a call starts
+
+While KeeperLive is open, it notices when Zoom, Teams, Webex, Slack, FaceTime or a browser starts using the microphone, and asks in a small window whether to listen. It never starts by itself. When that app has let go of the microphone and it has been quiet for a while, it asks whether to stop. A browser may use the microphone for something else, so there it asks if you're on a call.
+
+It sees only which app is using the microphone, which macOS tells any app. It doesn't read window titles, tabs or your calendar. To turn it off, or for some apps only, open Settings (⌘,).
+
 ## Connect your agent
 
 KeeperLive runs a local MCP server while it is open, so any agent that can start one on your Mac can connect. It needs to be an agent app on this Mac, not a website or a phone app. Put KeeperLive in your Applications folder first.
@@ -151,7 +157,9 @@ To transcribe a recording without the microphone, and measure the delay:
 swift run -c release keeperlive-transcribe recording.wav --realtime
 ```
 
-`KeeperLive.app/Contents/MacOS/KeeperLive --audio-file recording.wav` plays a recording into the app itself.
+`KeeperLive.app/Contents/MacOS/KeeperLive --audio-file recording.wav` plays a recording into the app itself. Add `--accept-offers` to have it say yes to each offer to listen or stop.
+
+`KEEPERLIVE_TEST_COPY=1 scripts/build-app.sh "build/KeeperLive Test.app"` builds a copy to run beside the real one, with its own meetings, settings and port.
 
 Keep recordings and transcripts out of this repo.
 
@@ -161,6 +169,6 @@ MIT, see [LICENSE](LICENSE). KeeperLive uses other people's work, under their ow
 
 ## Credits
 
-The transcription is adapted from [Yogurt](https://github.com/FrigadeHQ/yogurt) by Frigade. The speech model is Cohere Transcribe 2 Nano, run by [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp).
+The transcription and call detection are adapted from [Yogurt](https://github.com/FrigadeHQ/yogurt) by Frigade. The speech model is Cohere Transcribe 2 Nano, run by [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp).
 
 If KeeperLive is useful to you, please [star it on GitHub](https://github.com/srhall2314/keeperlive). It helps other people find it.

@@ -4,7 +4,7 @@ KeeperLive is built on other people's work. The full license texts are in `licen
 
 | What | Used for | License |
 |---|---|---|
-| [Yogurt](https://github.com/FrigadeHQ/yogurt), Copyright (c) 2026 Frigade | The transcription logic and microphone handling were adapted from its source, commit `4329491`. Each adapted file says so at the top. | MIT, `licenses/Yogurt-MIT.txt` |
+| [Yogurt](https://github.com/FrigadeHQ/yogurt), Copyright (c) 2026 Frigade | The transcription logic, microphone handling and call detection were adapted from its source, commit `4329491`; the call detection from `13509d8`. Each adapted file says so at the top. | MIT, `licenses/Yogurt-MIT.txt` |
 | [transcribe.cpp](https://github.com/handy-computer/transcribe.cpp) 0.6.0 | Runs the speech model | MIT, `licenses/transcribe.cpp-MIT.txt` |
 | ggml | Part of transcribe.cpp | MIT, `licenses/ggml-MIT.txt` |
 | miniz | Part of transcribe.cpp | MIT, `licenses/miniz-MIT.txt` |

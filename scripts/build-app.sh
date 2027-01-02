@@ -41,6 +41,12 @@ if [ -n "${KEEPERLIVE_REHEARSAL:-}" ]; then
   /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.lyr3.keeperlive.rehearsal" -c "Add :NSAppTransportSecurity dict" \
     -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" "$app/Contents/Info.plist"
 fi
+# a copy to try beside the real one: another app to macOS, with its own meetings, settings and port
+if [ -n "${KEEPERLIVE_TEST_COPY:-}" ]; then
+  /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier com.lyr3.keeperlive.test" -c "Set :CFBundleName KeeperLive Test" \
+    -c "Delete :CFBundleDocumentTypes" -c "Add :LSEnvironment dict" -c "Add :LSEnvironment:KEEPERLIVE_PORT string 47822" \
+    -c "Add :LSEnvironment:KEEPERLIVE_FOLDER string $HOME/Library/Application Support/KeeperLive Test" "$app/Contents/Info.plist"
+fi
 id=${KEEPERLIVE_SIGN:-$(security find-identity -v -p codesigning | awk '/"Apple Development/ {print $2; exit}')}
 stamp=--timestamp=none; [ -z "${KEEPERLIVE_SIGN:-}" ] || stamp=--timestamp
 sign() { codesign --force --options runtime $stamp --keychain "$HOME/Library/Keychains/login.keychain-db" --sign "${id:--}" "$@"; }

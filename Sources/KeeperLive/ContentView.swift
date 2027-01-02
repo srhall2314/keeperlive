@@ -4,7 +4,6 @@ import SwiftUI
 struct ContentView: View {
   @ObservedObject var session: Session
   @AppStorage("toldAboutConsent") private var toldAboutConsent = false
-  @State private var askConsent = false
   @State private var note = ""
   @State private var sending = false
 
@@ -41,7 +40,7 @@ struct ContentView: View {
     .onOpenURL { if $0.isFileURL { session.open($0) } }
     .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in session.meeting.refreshList() }
     .sheet(isPresented: $sending) { SendView(meeting: session.meeting) }
-    .alert("Before you start", isPresented: $askConsent) {
+    .alert("Before you start", isPresented: $session.askConsent) {
       Button("Start") { toldAboutConsent = true; session.start() }
       Button("Cancel", role: .cancel) {}
     } message: {
@@ -91,7 +90,7 @@ struct ContentView: View {
       Button {
         if session.phase == .listening { session.stop() }
         else if toldAboutConsent || session.isTest { session.start() }
-        else { askConsent = true }
+        else { session.askConsent = true }
       } label: {
         Label(session.phase == .listening ? "Stop" : "Start", systemImage: session.phase == .listening ? "stop.fill" : "mic.fill").frame(minWidth: 70)
       }
